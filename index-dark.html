@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Production Planner</title>
+  <link rel="stylesheet" href="styles-dark.css" />
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
+    </svg>
+    Production Planner
+  </div>
+  <div class="header-right">
+    <div class="view-toggle">
+      <button id="btn-cards" class="active" title="Cards" onclick="setView('cards')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      </button>
+      <button id="btn-list" title="List" onclick="setView('list')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="12" width="14" height="2" rx="1"/></svg>
+      </button>
+      <button id="btn-timeline" title="Timeline" onclick="setView('timeline')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/><rect x="3" y="2.5" width="5" height="3" rx="1" fill="currentColor" stroke="none"/><rect x="7" y="6.5" width="6" height="3" rx="1" fill="currentColor" stroke="none"/><rect x="4" y="10.5" width="4" height="3" rx="1" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main>
+  <div class="controls">
+    <div class="search-wrap">
+      <input type="text" id="search" placeholder="Search projects…" oninput="renderAll()" />
+    </div>
+    <button class="filter-btn active" data-filter="all" onclick="setFilter(this)">All</button>
+    <button class="filter-btn" data-filter="planning" onclick="setFilter(this)">Planning</button>
+    <button class="filter-btn" data-filter="production" onclick="setFilter(this)">In Production</button>
+    <button class="filter-btn" data-filter="post" onclick="setFilter(this)">Post</button>
+    <button class="filter-btn" data-filter="complete" onclick="setFilter(this)">Complete</button>
+  </div>
+
+  <!-- Cards / List -->
+  <div id="cards-view"></div>
+
+  <!-- Timeline -->
+  <div id="timeline-view">
+    <div class="timeline-header">
+      <div class="timeline-months" id="tl-months"></div>
+    </div>
+    <div id="tl-rows"></div>
+  </div>
+</main>
+
+<!-- ── FAB ── -->
+<button class="fab" onclick="openModal()" title="New project">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- ── EDIT/ADD MODAL ── -->
+<div class="overlay" id="edit-overlay" onclick="overlayClick(event, 'edit-overlay')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="modal-title">New Project</h2>
+      <button class="modal-close" onclick="closeModal('edit-overlay')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="project-form" onsubmit="saveProject(event)">
+      <div class="form-grid">
+
+        <div class="form-group full">
+          <label>Project Title</label>
+          <input type="text" id="f-title" placeholder="Give the project a clear name" required />
+        </div>
+
+        <div class="form-group full">
+          <label>Video Concept</label>
+          <textarea id="f-concept" placeholder="Describe the idea, story, or approach…"></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label>Purpose</label>
+          <textarea id="f-purpose" placeholder="What is this video trying to accomplish?" style="min-height:60px;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            <option value="planning">Planning</option>
+            <option value="production">In Production</option>
+            <option value="post">Post-Production</option>
+            <option value="complete">Complete</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Where it will be used</label>
+          <input type="text" id="f-platform" placeholder="e.g. Website, Instagram, Event…" />
+        </div>
+
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="f-start" />
+        </div>
+
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="f-due" />
+        </div>
+
+        <div class="form-group full">
+          <label>People Needed</label>
+          <div class="tag-input-wrap" id="people-wrap" onclick="this.querySelector('input').focus()">
+            <input type="text" id="people-input" placeholder="Type name, press Enter…" onkeydown="handleTagKey(event,'people')" />
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>Gear Needed</label>
+          <div class="tag-input-wrap" id="gear-wrap" onclick="this.querySelector('input').focus()">
+            <input type="text" id="gear-input" placeholder="Type item, press Enter…" onkeydown="handleTagKey(event,'gear')" />
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="f-notes" placeholder="Anything else to track…" style="min-height:60px;"></textarea>
+        </div>
+
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('edit-overlay')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── DETAIL MODAL ── -->
+<div class="overlay" id="detail-overlay" onclick="overlayClick(event,'detail-overlay')">
+  <div class="modal detail-modal" onclick="event.stopPropagation()" id="detail-content"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
